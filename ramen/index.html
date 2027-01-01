@@ -118,7 +118,7 @@ ol.steps{max-width:760px;margin-bottom:6px}ol.steps button{font-size:18px}
 .pick{gap:10px}.pick button{font-size:17px}#tops{grid-template-columns:repeat(5,minmax(0,1fr))}#tops [data-t=cream]{font-size:16px}
 #tops img,#tops svg{width:min(112px,11vh);height:min(96px,9.400vh)}
 .sw{width:64px;height:64px}#noodles button{min-height:60px;font-size:17px}
-.sum{font-size:17px;margin-top:auto}#cost b{font-size:22px}.go,.xb{min-height:64px;font-size:22px}
+.sum{font-size:17px}#done{margin-top:auto}#cost b{font-size:22px}.go,.xb{min-height:64px;font-size:22px}
 .result{grid-template-columns:minmax(0,1fr) minmax(0,2.1fr)}#fin .result{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
 .card .pic svg,.card .pic img{max-width:min(600px,43vh)}#fin .card .pic img,#fin .card .pic svg{max-width:min(860px,calc(100vh - 214px))}
 .sheet h2{font-size:34px}input[type=text]{height:54px;font-size:18px}.tag .big{font-size:42px}
@@ -167,9 +167,9 @@ dialog:not([open]){display:none}
     </div>
     <div class="panel">
       <div class="tabs" role="tablist"><button role="tab" id="tab0">スープと麺</button><button role="tab" id="tab1">具</button></div>
+      <div class="sum"><span id="cost"></span><span id="cnt" role="status"></span></div>
       <div id="p0" role="tabpanel" aria-labelledby="tab0"><h3>スープ</h3><div class="pick" id="soups"></div><h3 style="margin-top:9px">麺（なくてもOK、1つまで）</h3><div class="pick" id="noodles"></div><div class="tag heat"><label for="spice">辛さ<span id="spiceT"></span></label><span class="big" id="spiceN"></span></div><input type="range" id="spice" min="0" max="10" step="1"></div>
       <div id="p1" role="tabpanel" aria-labelledby="tab1"><div class="pick" id="tops"></div></div>
-      <div class="sum"><span id="cost"></span><span id="cnt" role="status"></span></div>
       <button class="go" id="done">完成</button>
     </div>
   </div>
