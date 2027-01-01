@@ -174,7 +174,7 @@ main{padding-top:8px;padding-bottom:10px}ol.steps button{font-size:15px;min-heig
         <button class="go" id="serve">この値段で出す</button><button class="dark" id="redo">盛り付けに戻る</button>
   </div></div></section>
 <section id="rev" hidden><div class="result"><div class="card"><div class="pic" id="rPic"></div><h2 id="rName"></h2><div id="rShop"></div><div id="rSpec"></div><div id="rScore"></div></div>
-  <div><div class="guests"><h3>本日のお客さん</h3><div id="reviews" aria-live="polite"></div></div><div id="share" hidden><h3>この口コミ、みんなに見せよう</h3><img id="sImg" alt="シェア用の画像"><button class="xb" id="sX"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" aria-hidden="true"><path d="M4 4L20 20" stroke-width="4.5"/><path d="M19.500 4L4.500 20" stroke-width="2"/></svg>Xでポスト</button><div class="row"><button id="sMore">ほかのSNSでシェア</button><button id="sSave">画像を保存</button></div><p class="smsg" role="status"></p></div>
+  <div><div class="guests"><h3>本日のお客さん</h3><div id="reviews" aria-live="polite"></div></div><div id="share" hidden><h3>この口コミ、みんなに見せよう</h3><img id="sImg" alt="シェア用の画像"><button class="xb" id="sX"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" aria-hidden="true"><path d="M4 4L20 20" stroke-width="4.5"/><path d="M19.500 4L4.500 20" stroke-width="2"/></svg>Xでポスト</button><div class="row"><button id="sSave">画像を保存</button></div><p class="smsg" role="status"></p></div>
   <div class="row" id="after"><button class="go" id="again">もう一杯作る</button><a id="fb2" target="_blank" rel="noopener" hidden>ご意見箱</a></div></div></div></section>
 <div id="pop" role="status"></div>
 </main>
@@ -1022,7 +1022,7 @@ const shareText=r=>{const v=pick(r.j),cut=(t,n)=>[...t].length>n?[...t].slice(0,
 const shareUrl=()=>location.protocol==='https:'?location.origin+location.pathname:'';
 const loadImg=u=>new Promise((ok,ng)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=ng;i.src=u});
 const say={set t(v){document.querySelectorAll('.smsg').forEach(e=>e.textContent=v)}};
-async function makeCard(r){card.blob=null;$('share').hidden=false;say.t='';$('sImg').removeAttribute('src');for(const i of['sX','sMore','sSave'])$(i).disabled=true;
+async function makeCard(r){card.blob=null;$('share').hidden=false;say.t='';$('sImg').removeAttribute('src');for(const i of['sX','sSave'])$(i).disabled=true;
   const W=1200,H=675,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),big='"Dela Gothic One","Zen Maru Gothic",sans-serif',txt='"Zen Maru Gothic","Yu Gothic UI",sans-serif',v=pick(r.j);
   try{await Promise.all([document.fonts.load('40px "Dela Gothic One"',r.b.name+'空想ラーメン横丁0123456789.'),document.fonts.load('700 28px "Zen Maru Gothic"',v.t+r.b.shop)])}catch{}
   // 幅に収まるよう、文字ごとに折り返す
@@ -1037,7 +1037,7 @@ async function makeCard(r){card.blob=null;$('share').hidden=false;say.t='';$('sI
   x.fillStyle='#e3f1ec';x.fillRect(716,y+=20,424,605-y);x.fillStyle='#6b4a45';x.font='700 20px '+txt;x.fillText(G[v.g].n+'　★'+v.s.toFixed(1),734,y+30);x.fillStyle='#2b1512';{/* 全文が入る大きさまで、文字を少しずつ小さくする */let z=25,ls;do{z--;x.font=`700 ${z}px `+txt;ls=lines(v.t,390,99)}while(z>12&&ls.length*z*1.36>605-y-46);card.fit=[z,ls.length,ls.join('')===v.t];ls.forEach((t,i)=>x.fillText(t,734,y+38+z+i*z*1.36))}
   x.fillStyle='#fff';x.font='28px '+big;x.textAlign='right';x.fillText('空想ラーメン横丁',1164,H-18);x.textAlign='left';
   const blob=await new Promise(k=>c.toBlob(k,'image/png'));if(cur!==r)return;card.blob=blob;card.rec=r;card.file=new File([blob],'ramen.png',{type:'image/png'});if(card.src)URL.revokeObjectURL(card.src);$('sImg').src=card.src=URL.createObjectURL(blob);
-  for(const i of['sX','sSave'])$(i).disabled=false;$('sMore').disabled=false;$('sMore').hidden=!navigator.share}
+  for(const i of['sX','sSave'])$(i).disabled=false;}
 const copyImg=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':card.blob})]);return true}catch{return false}};
 // スマホは画像付きの共有画面を開く。使えない機種と PC は X の投稿画面
 const sheet=()=>matchMedia('(pointer:coarse)').matches&&!!card.file&&!!navigator.canShare?.({files:[card.file]});
@@ -1049,7 +1049,6 @@ $('sX').onclick=async()=>{track('share_x');
   say.t=ok?'画像をコピーしました。Xの投稿画面で貼り付けると、画像も付きます。':'画像を付けるときは「画像を保存」してから、Xの投稿画面で選んでください。';
   open(to,'_blank')};
 $('xdNo').onclick=$('xdGo').onclick=()=>{$('xd').close()};$('xd').onclick=e=>{if(e.target===$('xd'))$('xd').close()};
-$('sMore').onclick=async()=>{const u=shareUrl(),d={text:shareText(card.rec)+(u?'\n'+u:'')};if(navigator.canShare?.({files:[card.file]}))d.files=[card.file];try{await navigator.share(d)}catch(e){if(e.name!=='AbortError')say.t='共有画面を開けませんでした。「画像を保存」を使ってください。'}};
 $('sSave').onclick=()=>{const a=document.createElement('a');a.href=card.src;a.download='ramen.png';a.click();say.t='画像を保存しました。'};
 const copy=q=>{const n=JSON.parse(JSON.stringify(q));n.items.forEach(o=>o.id=nid++);return n};
 $('done').onclick=()=>{track('bowl_done');sel=null;draw();$('fPic').innerHTML=pic(b);show('fin')};$('redo').onclick=()=>toMake();
