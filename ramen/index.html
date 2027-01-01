@@ -1037,13 +1037,13 @@ const copyImg=async()=>{try{await navigator.clipboard.write([new ClipboardItem({
 const sheet=()=>matchMedia('(pointer:coarse)').matches&&!!card.file&&!!navigator.canShare?.({files:[card.file]});
 $('sX').onclick=async()=>{track('share_x');
   if(sheet()){const u=shareUrl();say.t='共有画面でXを選ぶと、画像も付きます。';try{await navigator.share({files:[card.file],text:shareText(card.rec)+(u?'\n'+u:'')});say.t='';return}catch(e){if(e.name==='AbortError'){say.t='';return}}}
-  const ok=await copyImg(),u=shareUrl(),to='https://x.com/intent/post?text='+encodeURIComponent(shareText(card.rec))+(u?'&url='+encodeURIComponent(u):'');
+  const ok=await copyImg(),u=shareUrl(),to='https://x.com/intent/post?text='+encodeURIComponent(shareText(card.rec)+(u?'\n'+u:'')+'\n')/* 最後の改行は、画像を貼りやすくするため */;
   // PC は、X を開く前に貼り付け方を見せる
   if(!matchMedia('(pointer:coarse)').matches){const key=/Mac/.test(navigator.platform)?'⌘ + V':'Ctrl + V';$('xdH').textContent=ok?'画像をコピーしました':'画像をコピーしてください';$('xdImg').src=card.src;$('xdP').innerHTML=(ok?'':'上の画像を右クリックして「画像をコピー」。<br>')+`Xの入力欄で <kbd>${key}</kbd> を押すと、画像が付きます。`;$('xdGo').href=to;$('xd').showModal();return}
   say.t=ok?'画像をコピーしました。Xの投稿画面で貼り付けると、画像も付きます。':'画像を付けるときは「画像を保存」してから、Xの投稿画面で選んでください。';
   open(to,'_blank')};
 $('xdNo').onclick=$('xdGo').onclick=()=>{$('xd').close()};$('xd').onclick=e=>{if(e.target===$('xd'))$('xd').close()};
-$('sMore').onclick=async()=>{const u=shareUrl(),d={text:shareText(card.rec),...(u?{url:u}:{})};if(navigator.canShare?.({files:[card.file]}))d.files=[card.file];try{await navigator.share(d)}catch(e){if(e.name!=='AbortError')say.t='共有画面を開けませんでした。「画像を保存」を使ってください。'}};
+$('sMore').onclick=async()=>{const u=shareUrl(),d={text:shareText(card.rec)+(u?'\n'+u:'')};if(navigator.canShare?.({files:[card.file]}))d.files=[card.file];try{await navigator.share(d)}catch(e){if(e.name!=='AbortError')say.t='共有画面を開けませんでした。「画像を保存」を使ってください。'}};
 $('sSave').onclick=()=>{const a=document.createElement('a');a.href=card.src;a.download='ramen.png';a.click();say.t='画像を保存しました。'};
 const copy=q=>{const n=JSON.parse(JSON.stringify(q));n.items.forEach(o=>o.id=nid++);return n};
 $('done').onclick=()=>{track('bowl_done');sel=null;draw();$('fPic').innerHTML=pic(b);show('fin')};$('redo').onclick=()=>toMake();
