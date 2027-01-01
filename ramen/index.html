@@ -86,6 +86,9 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}
 .bar i{height:12px;background:var(--deep);border-radius:6px;overflow:hidden}.bar i b{display:block;height:100%;background:var(--yel)}
 .rv{display:grid;grid-template-columns:64px 1fr;gap:12px;background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;animation:pop .35s}
 .rv svg{width:64px}.rv p{margin:4px 0 0;font-size:17px}
+#pickH{display:inline-block;margin-left:12px;font-size:14px;font-weight:700;color:var(--sub);visibility:hidden}#pickH.on{visibility:visible}@media(max-width:520px){#pickH{display:block;margin:2px 0 0}}
+.rv{position:relative}.rv[role]{cursor:pointer;-webkit-tap-highlight-color:transparent}.rv[role]:hover{box-shadow:inset 0 0 0 2px var(--line)}.rv.picked{box-shadow:inset 0 0 0 4px var(--yel)}
+.rv.picked::after{content:"Xに載せる";position:absolute;right:12px;top:-9px;background:var(--yel);color:var(--ink);font-size:12px;font-weight:700;line-height:1;padding:5px 9px;border-radius:99px}
 .who{display:flex;flex-wrap:wrap;gap:0 12px;justify-content:space-between;font-weight:700}
 .st{color:var(--red);font-weight:900;white-space:nowrap}
 @keyframes pop{from{transform:translateY(14px);opacity:0}}
@@ -184,7 +187,7 @@ dialog:not([open]){display:none}
         <button class="go" id="serve">この値段で出す</button><button class="dark" id="redo">盛り付けに戻る</button>
   </div></div></section>
 <section id="rev" hidden><div class="result"><div class="card"><div class="pic" id="rPic"></div><h2 id="rName"></h2><div id="rShop"></div><div id="rSpec"></div><div id="rScore"></div></div>
-  <div><div class="guests"><h3>本日のお客さん</h3><div id="reviews" aria-live="polite"></div></div><div id="share" hidden><h3>この口コミ、みんなに見せよう</h3><img id="sImg" alt="シェア用の画像"><button class="xb" id="sX"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" aria-hidden="true"><path d="M4 4L20 20" stroke-width="4.5"/><path d="M19.500 4L4.500 20" stroke-width="2"/></svg>Xでポスト</button><div class="row"><button id="sSave">画像を保存</button></div><p class="smsg" role="status"></p></div>
+  <div><div class="guests"><h3>本日のお客さん<small id="pickH">押すと、Xに載せる口コミを選べます</small></h3><div id="reviews" aria-live="polite"></div></div><div id="share" hidden><h3>この口コミ、みんなに見せよう</h3><img id="sImg" alt="シェア用の画像"><button class="xb" id="sX"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" aria-hidden="true"><path d="M4 4L20 20" stroke-width="4.5"/><path d="M19.500 4L4.500 20" stroke-width="2"/></svg>Xでポスト</button><div class="row"><button id="sSave">画像を保存</button></div><p class="smsg" role="status"></p></div>
   <div class="row" id="after"><button class="go" id="again">もう一杯作る</button><a id="fb2" target="_blank" rel="noopener" hidden>ご意見箱</a></div></div></div></section>
 <div id="pop" role="status"></div>
 </main>
@@ -2156,10 +2159,11 @@ rawegg purin|9生卵とプリン。どちらも、飲みました。`.split('\n'
         $('rSpec').innerHTML = specOf(q).map(t => `<span>${t}</span>`).join('') + chilis(hot(q));
         $('reviews').textContent = '';
         $('after').hidden = $('share').hidden = true;
+        $('pickH').classList.remove('on');
         say.t = '';
         $('rScore').innerHTML = '<p>お客さんが食べています……</p>';
-        const fin = () => { $('rScore').innerHTML = `<div class="big score">${j.total.toFixed(2)}</div>` + RATED.map(k => `<div class="bar"><span>${CAT[k]}</span><i><b style="width:${(j[k] - 1) / 4 * 100}%"></b></i><span>${j[k].toFixed(1)}</span></div>`).join(''); $('after').hidden = false; makeCard(rec); };
-        const one = r => $('reviews').insertAdjacentHTML('beforeend', `<article class="rv">${G[r.g].f}<div><div class="who"><span>${G[r.g].n}</span><span class="st">${stars(r.s)} ${r.s.toFixed(1)}</span></div><p>${esc(r.t)}</p></div></article>`);
+        const fin = () => { $('rScore').innerHTML = `<div class="big score">${j.total.toFixed(2)}</div>` + RATED.map(k => `<div class="bar"><span>${CAT[k]}</span><i><b style="width:${(j[k] - 1) / 4 * 100}%"></b></i><span>${j[k].toFixed(1)}</span></div>`).join(''); $('after').hidden = false; $('reviews').querySelectorAll('.rv').forEach(e => { e.setAttribute('role', 'button'); e.tabIndex = 0; }); $('pickH').classList.add('on'); markPick(); makeCard(rec); };
+        const one = r => $('reviews').insertAdjacentHTML('beforeend', `<article class="rv" data-g="${r.g}">${G[r.g].f}<div><div class="who"><span>${G[r.g].n}</span><span class="st">${stars(r.s)} ${r.s.toFixed(1)}</span></div><p>${esc(r.t)}</p></div></article>`);
         if (!slow || matchMedia('(prefers-reduced-motion:reduce)').matches) {
             j.reviews.forEach(one);
             fin();
@@ -2169,10 +2173,21 @@ rawegg purin|9生卵とプリン。どちらも、飲みました。`.split('\n'
             timers.push(setTimeout(fin, 1100 + j.reviews.length * 1300));
         }
     }
+    // 口コミを押すと、シェアに載せる1つを選べる
+    const markPick = () => { const g = pick(cur.j).g; $('reviews').querySelectorAll('.rv').forEach(e => { const on = +e.dataset.g === g; e.classList.toggle('picked', on); e.setAttribute('aria-pressed', on); }); };
+    const choose = e => { const a = e.target.closest('.rv[role]'); if (!a || !cur)
+        return; const g = +a.dataset.g; if (pick(cur.j).g === g)
+        return; cur.j.pin = g; save('ramen.recs', recs); markPick(); makeCard(cur); };
+    $('reviews').onclick = choose;
+    $('reviews').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        choose(e);
+    } };
     /* ---------- シェア ---------- */
+    let making = 0;
     const TAG = '#空想ラーメン横丁', card = {};
-    // 口コミのうち、いちばん面白くなりやすい（点が極端な）ものを1つ選ぶ
-    const pick = j => [...j.reviews].sort((a, b) => Math.abs(b.s - 3.2) - Math.abs(a.s - 3.2))[0];
+    // シェアに載せる口コミ。遊ぶ人が選んだもの（j.pin）。選んでいなければ、点がいちばん極端なもの
+    const pick = j => j.reviews.find(v => v.g === j.pin) || [...j.reviews].sort((a, b) => Math.abs(b.s - 3.2) - Math.abs(a.s - 3.2))[0];
     const weigh = t => [...t].reduce((n, c) => n + (c.codePointAt(0) < 0x1100 ? 1 : 2), 0);
     const shareText = r => { const v = pick(r.j), cut = (t, n) => [...t].length > n ? [...t].slice(0, n - 1).join('') + '…' : t, say = t => `「${cut(r.b.name, 20)}」（${r.b.price.toLocaleString()}円）を出したら ★${r.j.total.toFixed(2)}\n\n${G[v.g].n}「${t}」\n\n${TAG}`; const room = 254 - weigh(say('')); if (weigh(v.t) <= room)
         return say(v.t); let t = ''; for (const p of v.t.match(/[^。！？]*[。！？]+\s*|[^。！？]+$/g) || []) {
@@ -2185,10 +2200,12 @@ rawegg purin|9生卵とプリン。どちらも、飲みました。`.split('\n'
     const loadImg = u => new Promise((ok, ng) => { const i = new Image; i.onload = () => ok(i); i.onerror = ng; i.src = u; });
     const say = { set t(v) { document.querySelectorAll('.smsg').forEach(e => e.textContent = v); } };
     async function makeCard(r) {
+        const turn = ++making, again = card.rec === r && $('sImg').getAttribute('src');
         card.blob = null;
         $('share').hidden = false;
         say.t = '';
-        $('sImg').removeAttribute('src');
+        if (!again)
+            $('sImg').removeAttribute('src');
         for (const i of ['sX', 'sSave'])
             $(i).disabled = true;
         const W = 1200, H = 675, c = document.createElement('canvas');
@@ -2286,7 +2303,7 @@ rawegg purin|9生卵とプリン。どちらも、飲みました。`.split('\n'
         x.fillText('空想ラーメン横丁', 1164, H - 18);
         x.textAlign = 'left';
         const blob = await new Promise(k => c.toBlob(k, 'image/png'));
-        if (cur !== r)
+        if (cur !== r || turn !== making)
             return;
         card.blob = blob;
         card.rec = r;
