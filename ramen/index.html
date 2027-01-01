@@ -1010,7 +1010,8 @@ function reveal(rec,slow){cur=rec;show('rev');const q=rec.b,j=rec.j;$('rPic').in
 const TAG='#空想ラーメン横丁',card={};
 // 口コミのうち、いちばん面白くなりやすい（点が極端な）ものを1つ選ぶ
 const pick=j=>[...j.reviews].sort((a,b)=>Math.abs(b.s-3.2)-Math.abs(a.s-3.2))[0];
-const shareText=r=>{const v=pick(r.j),cut=(t,n)=>[...t].length>n?[...t].slice(0,n-1).join('')+'…':t;return`「${cut(r.b.name,20)}」（${r.b.price.toLocaleString()}円）を出したら ★${r.j.total.toFixed(2)}\n\n${G[v.g].n}「${cut(v.t,48)}」\n\n${TAG}`};
+const weigh=t=>[...t].reduce((n,c)=>n+(c.codePointAt(0)<0x1100?1:2),0);
+const shareText=r=>{const v=pick(r.j),cut=(t,n)=>[...t].length>n?[...t].slice(0,n-1).join('')+'…':t,say=t=>`「${cut(r.b.name,20)}」（${r.b.price.toLocaleString()}円）を出したら ★${r.j.total.toFixed(2)}\n\n${G[v.g].n}「${t}」\n\n${TAG}`;const room=254-weigh(say(''));if(weigh(v.t)<=room)return say(v.t);let t='';for(const p of v.t.match(/[^。！？]*[。！？]+\s*|[^。！？]+$/g)||[]){if(weigh(t+p)>room)break;t+=p}return say(t.trim()||cut(v.t,Math.floor(room/2)))};
 // 公開したURLで開いているときだけ、ゲームへのリンクを付ける
 const shareUrl=()=>location.protocol==='https:'?location.origin+location.pathname:'';
 const loadImg=u=>new Promise((ok,ng)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=ng;i.src=u});
@@ -1022,12 +1023,12 @@ async function makeCard(r){card.blob=null;$('share').hidden=false;say.t='';$('sI
   const lines=(t,w,max)=>{const out=[''];for(const ch of t){if(x.measureText(out[out.length-1]+ch).width>w&&!'、。」！？…'.includes(ch)){if(out.length===max){out[max-1]=out[max-1].slice(0,-1)+'…';break}out.push('')}out[out.length-1]+=ch}return out};
   x.fillStyle='#cf2e27';x.fillRect(0,0,W,H);x.fillStyle='#a51f1b';for(let i=0;i<W;i+=120)x.fillRect(i,0,3,26);
   try{const pw=650,img=await loadImg(R3?shot(r.b,1000):'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="914" viewBox="-20 30 640 585">${bowlArt(r.b)}</svg>`));const ph=pw*img.height/img.width;x.drawImage(img,16,H-ph,pw,ph)}catch{}
-  x.fillStyle='#fff';x.beginPath();x.moveTo(716,56);x.arcTo(1164,56,1164,619,26);x.arcTo(1164,619,690,619,26);x.arcTo(690,619,690,56,26);x.arcTo(690,56,1164,56,26);x.fill();
-  let y=0;x.fillStyle='#2b1512';x.font='40px '+big;const nm=lines(r.b.name,410,2);nm.forEach((t,i)=>x.fillText(t,722,y=118+i*50));
+  x.fillStyle='#fff';x.beginPath();x.moveTo(716,40);x.arcTo(1164,40,1164,625,26);x.arcTo(1164,625,690,625,26);x.arcTo(690,625,690,40,26);x.arcTo(690,40,1164,40,26);x.fill();
+  let y=0;x.fillStyle='#2b1512';x.font='40px '+big;const nm=lines(r.b.name,410,2);nm.forEach((t,i)=>x.fillText(t,722,y=98+i*48));
   x.fillStyle='#6b4a45';x.font='700 24px '+txt;x.fillText(lines(r.b.shop,270,1)[0]+'　'+r.b.price.toLocaleString()+'円',722,y+=42);{const t=specOf(r.b).join('　');x.fillText(t,722,y+=34);const X=722+x.measureText(t).width+14;for(let i=0;i<10;i++){const[c,g]=chiliCol(i<hot(r.b));x.save();x.translate(X+i*16,y-17);x.scale(.8,.8);x.fillStyle=c;x.fill(new Path2D(CHILI[0]));x.strokeStyle=g;x.lineWidth=3;x.lineCap='round';x.stroke(new Path2D(CHILI[1]));x.restore()}}
-  x.fillStyle='#cf2e27';x.font='104px '+big;x.fillText(r.j.total.toFixed(2),716,y+=110);const sw=x.measureText(r.j.total.toFixed(2)).width;x.font='30px '+txt;x.fillText(stars(r.j.total),722+sw+10,y-6,1140-732-sw);
+  x.fillStyle='#cf2e27';x.font='88px '+big;x.fillText(r.j.total.toFixed(2),716,y+=92);const sw=x.measureText(r.j.total.toFixed(2)).width;x.font='30px '+txt;x.fillText(stars(r.j.total),722+sw+10,y-6,1140-732-sw);
   x.font='700 22px '+txt;RATED.forEach((k,i)=>{const X=722+(i%2)*212,Y=y+46+(i>>1)*36;x.fillStyle='#6b4a45';x.fillText(CAT[k],X,Y);x.fillStyle='#2b1512';x.textAlign='right';x.fillText(r.j[k].toFixed(1),X+192,Y);x.textAlign='left'});y+=46+36;
-  x.fillStyle='#e3f1ec';x.fillRect(716,y+=26,424,593-y);x.fillStyle='#6b4a45';x.font='700 20px '+txt;x.fillText(G[v.g].n+'　★'+v.s.toFixed(1),734,y+34);x.fillStyle='#2b1512';x.font='700 24px '+txt;lines(v.t,388,Math.max(1,Math.floor((593-y-48)/34))).forEach((t,i)=>x.fillText(t,734,y+70+i*34));
+  x.fillStyle='#e3f1ec';x.fillRect(716,y+=20,424,605-y);x.fillStyle='#6b4a45';x.font='700 20px '+txt;x.fillText(G[v.g].n+'　★'+v.s.toFixed(1),734,y+30);x.fillStyle='#2b1512';{/* 全文が入る大きさまで、文字を少しずつ小さくする */let z=25,ls;do{z--;x.font=`700 ${z}px `+txt;ls=lines(v.t,390,99)}while(z>12&&ls.length*z*1.36>605-y-46);card.fit=[z,ls.length,ls.join('')===v.t];ls.forEach((t,i)=>x.fillText(t,734,y+38+z+i*z*1.36))}
   x.fillStyle='#fff';x.font='28px '+big;x.textAlign='right';x.fillText('空想ラーメン横丁',1164,H-18);x.textAlign='left';
   const blob=await new Promise(k=>c.toBlob(k,'image/png'));if(cur!==r)return;card.blob=blob;card.rec=r;card.file=new File([blob],'ramen.png',{type:'image/png'});if(card.src)URL.revokeObjectURL(card.src);$('sImg').src=card.src=URL.createObjectURL(blob);
   for(const i of['sX','sSave'])$(i).disabled=false;$('sMore').disabled=false;$('sMore').hidden=!navigator.share}
@@ -1054,7 +1055,7 @@ stepB.forEach((e,i)=>e.onclick=()=>{if(e.hasAttribute('aria-current'))return;if(
 $('again').onclick=()=>{toMake({...starter(),shop:b.shop});tab(0)};
 const LIKES=['味にうるさい。ねぎとメンマには弱い。','写真に撮りたくなる、派手な一杯が好き。','疲れた体に、やさしい味をさがしている。','とにかく安さ。でも、おなかも満たしたい。','見た目と品のよさ。高い値段には驚かない。','たのしいものが好き。本音しか言わない。','味の組み合わせを、むずかしい言葉で語る。','昔ながらの、ほっとする味が好き。','いつも一人で、端の席。ラーメンの前では、職人の顔になる。','量がすべて。具は多いほどうれしい。麺なしは、さみしい。'];
 $('folks').innerHTML=[0,1,2,3,4,5,6,7,9,8].map(i=>`<li>${G[i].f}<div><b>${G[i].n}</b><span>${LIKES[i]}</span></div></li>`).join('');
-window.ramenTest={WHO,LAST,nextGuests,PAIR,judge,TSU,TOP,SOUP,NOOD,G};
+window.ramenTest={shareText,weigh,pick,makeCard,card,setCur:r=>cur=r,WHO,LAST,nextGuests,PAIR,judge,TSU,TOP,SOUP,NOOD,G};
 base();tab(0);draw();show('make');
 }
 </script>
