@@ -220,7 +220,7 @@ window.moyashiLevels=items=>{const L=[];items.forEach((o,i)=>{let l=0;if(o.t==='
 /* ---------- 3D（three.js）。使えない環境では null を返し、下の SVG の絵で遊べる ---------- */
 window.makeRamen3D=()=>{
 if(!window.THREE)return null;const T3=THREE;let rd;try{rd=new T3.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true})}catch{return null}
-rd.outputEncoding=T3.sRGBEncoding;rd.shadowMap.enabled=true;rd.shadowMap.type=T3.PCFSoftShadowMap;rd.setClearColor(0,0);
+const small=matchMedia('(pointer:coarse)').matches;rd.outputEncoding=T3.sRGBEncoding;rd.shadowMap.enabled=true;rd.shadowMap.type=T3.PCFSoftShadowMap;rd.setClearColor(0,0);
 const UP=Math.sqrt(1-.58*.58),col=h=>new T3.Color(h).convertSRGBToLinear(),PI=Math.PI;
 const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const scene=new T3.Scene,cam=new T3.OrthographicCamera(-320,320,326,-249,1,3000);cam.position.set(0,.58*1200,UP*1200);cam.lookAt(0,0,0);
@@ -228,7 +228,7 @@ const scene=new T3.Scene,cam=new T3.OrthographicCamera(-320,320,326,-249,1,3000)
 {const e=new T3.Scene,g=new T3.SphereGeometry(50,24,24),p0=g.attributes.position,rc=[];for(let i=0;i<p0.count;i++){const c=col('#4a2320').lerp(col('#a99c93'),Math.min(1,Math.max(0,p0.getY(i)/36+.45)));rc.push(c.r,c.g,c.b)}g.setAttribute('color',new T3.Float32BufferAttribute(rc,3));e.add(new T3.Mesh(g,new T3.MeshBasicMaterial({vertexColors:true,side:T3.BackSide})));
  const lamp=(x,y,z,w,h,k)=>{const m=new T3.Mesh(new T3.PlaneGeometry(w,h),new T3.MeshBasicMaterial({color:new T3.Color(k,k*.97,k*.9),side:T3.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);e.add(m)};lamp(-18,30,-22,26,12,5);lamp(24,26,10,10,18,2.5);lamp(0,40,8,22,10,2);
  const p=new T3.PMREMGenerator(rd);scene.environment=p.fromScene(e,.03).texture}
-const sun=new T3.DirectionalLight(0xfff3e0,1.05);sun.position.set(-430,560,470)/* カメラの左側 */;sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-420,right:420,top:420,bottom:-420,near:100,far:1500});sun.shadow.bias=-.0006;sun.shadow.normalBias=1.2;sun.shadow.radius=3;scene.add(sun);const fill=new T3.DirectionalLight(0xffe9dc,.42);fill.position.set(320,260,620);scene.add(fill);
+const sun=new T3.DirectionalLight(0xfff3e0,1.05);sun.position.set(-430,560,470)/* カメラの左側 */;sun.castShadow=true;sun.shadow.mapSize.setScalar(small?1024:2048);Object.assign(sun.shadow.camera,{left:-420,right:420,top:420,bottom:-420,near:100,far:1500});sun.shadow.bias=-.0006;sun.shadow.normalBias=1.2;sun.shadow.radius=3;scene.add(sun);const fill=new T3.DirectionalLight(0xffe9dc,.42);fill.position.set(320,260,620);scene.add(fill);
 const mat=(o={})=>new T3.MeshStandardMaterial({vertexColors:true,roughness:.5,side:T3.DoubleSide,...o});
 const D=new T3.Object3D,at=(x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=sx,sz=sx)=>{D.position.set(x,y,z);D.rotation.set(rx,ry,rz,'YXZ');D.scale.set(sx,sy,sz);D.updateMatrix();return D.matrix.clone()};
 // 部品をまとめて1つの形にする。c は色、または位置から色を決める関数
@@ -426,7 +426,9 @@ const stage=new T3.Group;scene.add(stage);const desk=floor(0),ground=(()=>{const
 const shoot=(w,h,l,r,t,b)=>{rd.setPixelRatio(1);const s=rd.getSize(new T3.Vector2);if(s.x!==w||s.y!==h)rd.setSize(w,h,false);Object.assign(cam,{left:l,right:r,top:t,bottom:b});cam.updateProjectionMatrix();rd.render(scene,cam);return rd.domElement};
 return{
  // 丼。topY は画面の上端（SVG 座標）
- pile,rest,settle,outline,onto,
+ pile,rest,settle,outline,onto,canvas:rd.domElement,
+ // 描けているか：途中で止まったり、機種が対応していない描き方があると false
+ ok:()=>!rd.getContext().isContextLost()&&!(rd.info.programs||[]).some(p=>p.diagnostics&&p.diagnostics.runnable===false),
  bowl(b,S,lift,w,topY,mot,botY=655){stage.clear();stage.rotation.y=-(b.spin||0)*PI/180;ground.visible=true;stage.add(table,bowl,b.soup?deep:hollow);if(b.soup)stage.add(soup(b.spicy?b.soup+S.c:b.soup,S.c,S.d));if(b.noodle){const n=noodles(b.noodle);flatten(b.noodle,b.items.map((o,i)=>[o,6+lift[i]/UP+(lift.dip?.[i]||0)*.75,lift.tilt?.[i]]).filter(([o])=>!(mot?.items.get(o.id)?.h>0)),b.soup?-3.5:-22);const a=mot?.nood;n.visible=!a||a.h<1;n.position.y=(b.soup?-3.5:-22)+(a?a.h*190+a.b*12:0);{const g=a?Math.min(1,.6+(1-a.h)*5):1;n.scale.set(g,g*(a?1-a.s*.8:1),g)}stage.add(n)}let fx=0;if(mot?.nood&&b.soup&&mot.nood.t>0&&mot.nood.t<.7)splash(fx++,0,0,mot.nood.t,S.c,150);
   if(b.soup)b.items.forEach((o,i)=>{if(o.t!=='rawegg'&&!(mot?.items.get(o.id)?.h>0)&&(b.noodle?6:0)+lift[i]/UP+low(o.t)<34)stage.add(blob(o))});const lv=window.moyashiLevels(b.items);b.items.forEach((o,i)=>{const m=top(o.t==='moyashi'&&lv[i]?'moyashi'+Math.min(2,lv[i]):o.t);m.position.set(o.x-300,(b.noodle?6:b.soup?0:-4)+lift[i]/UP,o.y-300);m.rotation.y=-o.r*PI/180;const a=mot?.items.get(o.id);if(a){m.visible=a.h<1;m.position.y+=a.h*150+a.b*(o.t==='nori'?4:14);if(o.t!=='nori'){const q=o.t==='purin'?a.s*1.7:o.t==='cream'?a.s*.4:a.s;m.scale.set(1+q*.45,1-q,1+q*.45)}m.scale.multiplyScalar(Math.min(1,.5+(1-a.h)*6));m.rotation.x=a.h*(o.t==='nori'?0:.2);if(b.soup&&a.t>0&&a.t<.7)splash(fx++,m.position.x,m.position.z,a.t,S.c,50)}if(lift.tilt)m.quaternion.premultiply(rotOf(lift.tilt[i]));m.scale.multiplyScalar(window.ramenSize[o.t]||1);if(o.t==='moyashi'){/* 上に積まれた分だけ裾が広がる */const up=Math.max(...b.items.map((p,j)=>p.t==='moyashi'&&Math.hypot(p.x-o.x,p.y-o.y)<80?lv[j]:0))-lv[i],d=window.moyashiRise(lv[i]+up)-window.moyashiRise(lv[i]),w=Math.max(1,Math.min(2.1,1+.0118*Math.max(0,d-12),(250-Math.hypot(o.x-300,o.y-300))/78));m.scale.x*=w;m.scale.z*=w}stage.add(m)});return shoot(w,Math.round(w*(botY-topY)/640),-320,320,256-topY,256-botY)},
  icon(t,w){stage.clear();stage.rotation.y=0;ground.visible=false;const m=top(t);m.rotation.y=t==='nori'?0:.25;if(t==='nori')m.scale.setScalar(.8);if(t==='moyashi')m.scale.setScalar(.7);if(t==='cream')m.scale.setScalar(1.25);stage.add(m,desk);const k=t==='nori'?1.12:1;return shoot(w,Math.round(w*.86),-76*k,76*k,(t==='nori'?98:82)*k,(t==='nori'?-32.7:-48.7)*k)}}};
@@ -502,7 +504,7 @@ purin:()=>`<g transform="translate(0 -20)">${TOP.purin.s}</g>`,
 kiku:r=>heap(r,16,28,14,6,'#150c09',strand('M-15 0Q0-12 15 3',9,'#150c09',['#3d2920','#2b1b15'])),
 ichigo:r=>`<g transform="translate(0 -18)"><path d="${berry}" fill="#a80f28" transform="translate(2 4) rotate(${r})"/><g transform="rotate(${r})">${TOP.ichigo.s}</g><ellipse cx="-11" cy="-10" rx="6" ry="9" fill="#fff" opacity=".35" transform="rotate(25 -11 -10)"/></g>`};
 const shade=(t,r)=>{const T=TOP[t],n=t==='nori'?.45:1;return`<ellipse transform="translate(6 7) scale(1 ${K}) rotate(${r})" rx="${T.w+3}" ry="${T.h*n+3}" fill="#2b1200" opacity=".28"/>`};
-const R3=window.makeRamen3D();
+let R3=null;try{R3=window.makeRamen3D()}catch(e){console.warn('3D off',e)}
 const inner=(t,r)=>shade(t,r)+SOLID[t](r);
 // 3D のときの SVG は、つかむための見えない形だけを受け持つ
 const big=()=>1;
@@ -524,7 +526,7 @@ const bowlArt=(b,live)=>{const L=lifts(b.items,b.noodle,b.soup);if(b.spin)b={...
 <g ${flat(SY)}><clipPath id="${id}"><circle cx="300" cy="300" r="204"/></clipPath><circle cx="300" cy="300" r="243" fill="${S.d}"/><circle cx="300" cy="304" r="235" fill="${S.c}"/><g clip-path="url(#${id})">${noodleArt(b)}</g>${b.soup?`<circle cx="300" cy="304" r="235" fill="${S.c}" opacity=".3"/>${OIL}`:b.noodle?'':'<circle cx="300" cy="330" r="140" fill="#fdfbf9" stroke="#1f6f8f" stroke-width="2"/>'}<path d="M112 170A232 232 0 0 1 240 84" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".5"/></g>
 <g>${b.items.map((o,i)=>itemArt(o,L[i],live?`tabindex="0" role="button" aria-label="${TOP[o.t].n}"`:'')).join('')}</g>`};
 const shots=new Map,shot=(b,w)=>{const k=w+JSON.stringify([b.soup,hot(b),b.noodle,b.spin||0,b.items.map(o=>[o.t,o.x,o.y,o.r])]);if(!shots.has(k))shots.set(k,R3.bowl(b,soupOf(b),lifts(b.items,b.noodle,b.soup),w,-30,null,w===1000?615:655).toDataURL());return shots.get(k)};
-const pic=(b,w=880)=>R3?`<img src="${shot(b,w)}" alt="">`:`<svg viewBox="-20 30 640 585" aria-hidden="true">${bowlArt(b)}</svg>`;
+const pic=(b,w=880)=>{if(R3)try{const u=shot(b,w);if(R3.ok())return`<img src="${u}" alt="">`;shots.clear();off3D()}catch{shots.clear();off3D()}return `<svg viewBox="-20 30 640 585" aria-hidden="true">${bowlArt(b)}</svg>`};
 
 /* ---------- お客さん ---------- */
 const face=(skin,back,front)=>`<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="40" fill="#bfe0d6"/><path d="M12 80Q14 60 40 60Q66 60 68 80Z" fill="#cf2e27"/>${back}<ellipse cx="40" cy="42" rx="21" ry="23" fill="${skin}"/>${front}</svg>`;
@@ -935,8 +937,11 @@ const pose=(t0,now)=>{const t=(now-t0)/1000-FALL;if(t<0){const u=Math.max(0,t+FA
 const motion=()=>{const now=performance.now(),items=new Map;for(const[id,t0]of falls.items){const p=pose(t0,now);if(p.t>.85)falls.items.delete(id);else items.set(id,p)}let nood=null;if(falls.nood){nood=pose(falls.nood,now);if(nood.t>.85)falls.nood=0,nood=null}return items.size||nood?{items,nood}:null};
 const dropItem=(o,wait=0)=>{if(R3)falls.items.set(o.id,performance.now()+wait)};
 const dropNoodles=()=>{if(!R3)return;falls.nood=performance.now();b.items.forEach((o,i)=>dropItem(o,220+Math.min(i*45,700)))};
-let queued=0;const paint=()=>{if(!R3||queued)return;queued=requestAnimationFrame(()=>{queued=0;const w=Math.round(gl.clientWidth*Math.min(2,Math.max(1.5,devicePixelRatio||1)));if(!w)return;const mot=motion(),c=R3.bowl(b,soupOf(b),lifts(b.items,b.noodle,b.soup),w,-70,mot);gl.width=c.width;gl.height=c.height;gl.getContext('2d').drawImage(c,0,0);if(mot)paint()})};
-if(R3){gl.hidden=false;const ro=new ResizeObserver(paint);ro.observe(gl)}
+// 3D が使えなくなったら、普通の絵（SVG）に切り替えて遊べるようにする
+function off3D(){if(!R3)return;R3=null;gl.hidden=true;falls.items.clear();falls.nood=0;draw()}
+let looked=0;const blankGl=()=>{if(looked>1)return false;looked++;return gl.getContext('2d').getImageData(gl.width>>1,Math.round(gl.height*.62),1,1).data[3]===0};
+let queued=0;const paint=()=>{if(!R3||queued)return;queued=requestAnimationFrame(()=>{queued=0;if(!R3)return;try{const w=Math.round(gl.clientWidth*Math.min(2,Math.max(1.5,devicePixelRatio||1)));if(!w)return;const mot=motion(),c=R3.bowl(b,soupOf(b),lifts(b.items,b.noodle,b.soup),w,-70,mot);gl.width=c.width;gl.height=c.height;gl.getContext('2d').drawImage(c,0,0);if(mot)paint();else if(!R3.ok()||blankGl())off3D()}catch(e){console.warn('3D off',e);off3D()}})};
+if(R3){gl.hidden=false;R3.canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();off3D()});const ro=new ResizeObserver(paint);ro.observe(gl)}
 const elOf=id=>svg.querySelector(`.it[data-id="${id}"]`);
 function draw(focus){b.items.forEach(fit);svg.innerHTML=bowlArt(b,1);ring();paint();info();if(focus&&sel)elOf(sel)?.focus({preventScroll:true})}
 const moveEl=o=>{falls.items.delete(o.id);const e=elOf(o.id),v=spun(o,b.spin);if(!e)return;e.setAttribute('transform',`translate(${v.x.toFixed(1)} ${(sy(v.y)-liftOf(o)).toFixed(1)})`);if(drag?.mode==='turn')e.innerHTML=(R3?grip:sized)(o.t,v.r);ring();paint()};
@@ -971,7 +976,8 @@ function add(t,x,y){if(b.items.length>=30){popUp('具は30個まで');return}
   b.items.push(o);sel=o.id;if(x===undefined)dropItem(o);draw();return o}
 // 一覧の並び：定番が先、変わり種が後
 const TRAY=['chashu','egg','menma','nori','negi','naruto','moyashi','kiku','corn','butter','beni','rawegg','cream','purin'];
-$('tops').innerHTML=[...TRAY,...TK.filter(t=>!TRAY.includes(t))].filter(t=>!TOP[t].off).map(t=>`<button data-t="${t}">${R3?`<img src="${R3.icon(t,216).toDataURL()}" alt="" draggable="false">`:`<svg viewBox="${t==='nori'?'-72 -84 144 140':'-70 -66 140 124'}" aria-hidden="true">${inner(t,t==='nori'?0:-12)}</svg>`}${TOP[t].n}</button>`).join('');
+const iconOf=t=>{if(R3)try{const u=R3.icon(t,216).toDataURL();if(R3.ok())return`<img src="${u}" alt="" draggable="false">`}catch(e){console.warn('3D off',e)}R3=null;gl.hidden=true;return''};
+$('tops').innerHTML=[...TRAY,...TK.filter(t=>!TRAY.includes(t))].filter(t=>!TOP[t].off).map(t=>`<button data-t="${t}">${iconOf(t)||`<svg viewBox="${t==='nori'?'-72 -84 144 140':'-70 -66 140 124'}" aria-hidden="true">${inner(t,t==='nori'?0:-12)}</svg>`}${TOP[t].n}</button>`).join('');
 $('tops').onclick=e=>{const k=e.target.closest('button');if(k)add(k.dataset.t)};
 // マウスなら、具の一覧から丼へ直接ドラッグもできる
 $('tops').addEventListener('pointerdown',e=>{const k=e.target.closest('button');if(!k||e.pointerType!=='mouse'||e.button)return;const sx=e.clientX,sy=e.clientY;
@@ -1022,7 +1028,7 @@ async function makeCard(r){card.blob=null;$('share').hidden=false;say.t='';$('sI
   // 幅に収まるよう、文字ごとに折り返す
   const lines=(t,w,max)=>{const out=[''];for(const ch of t){if(x.measureText(out[out.length-1]+ch).width>w&&!'、。」！？…'.includes(ch)){if(out.length===max){out[max-1]=out[max-1].slice(0,-1)+'…';break}out.push('')}out[out.length-1]+=ch}return out};
   x.fillStyle='#cf2e27';x.fillRect(0,0,W,H);x.fillStyle='#a51f1b';for(let i=0;i<W;i+=120)x.fillRect(i,0,3,26);
-  try{const pw=650,img=await loadImg(R3?shot(r.b,1000):'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="914" viewBox="-20 30 640 585">${bowlArt(r.b)}</svg>`));const ph=pw*img.height/img.width;x.drawImage(img,16,H-ph,pw,ph)}catch{}
+  try{const pw=650,img=await loadImg(R3&&R3.ok()?shot(r.b,1000):'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="914" viewBox="-20 30 640 585">${bowlArt(r.b)}</svg>`));const ph=pw*img.height/img.width;x.drawImage(img,16,H-ph,pw,ph)}catch{}
   x.fillStyle='#fff';x.beginPath();x.moveTo(716,40);x.arcTo(1164,40,1164,625,26);x.arcTo(1164,625,690,625,26);x.arcTo(690,625,690,40,26);x.arcTo(690,40,1164,40,26);x.fill();
   let y=0;x.fillStyle='#2b1512';x.font='40px '+big;const nm=lines(r.b.name,410,2);nm.forEach((t,i)=>x.fillText(t,722,y=98+i*48));
   x.fillStyle='#6b4a45';x.font='700 24px '+txt;x.fillText(lines(r.b.shop,270,1)[0]+'　'+r.b.price.toLocaleString()+'円',722,y+=42);{const t=specOf(r.b).join('　');x.fillText(t,722,y+=34);const X=722+x.measureText(t).width+14;for(let i=0;i<10;i++){const[c,g]=chiliCol(i<hot(r.b));x.save();x.translate(X+i*16,y-17);x.scale(.8,.8);x.fillStyle=c;x.fill(new Path2D(CHILI[0]));x.strokeStyle=g;x.lineWidth=3;x.lineCap='round';x.stroke(new Path2D(CHILI[1]));x.restore()}}
